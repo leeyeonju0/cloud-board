@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>게시판</title>
+</head>
+<body>
+  <h2>게시판</h2>
+
+  <input id="title" placeholder="제목">
+  <input id="content" placeholder="내용">
+  <button onclick="createPost()">작성</button>
+
+  <ul id="list"></ul>
+
+  <script>
+    async function loadPosts() {
+      const res = await fetch("/api/posts");
+      const posts = await res.json();
+      document.getElementById("list").innerHTML = posts.map(p =>
+        `<li>[${p.id}] <b>${p.title}</b> - ${p.content}
+          <button onclick="updatePost(${p.id})">수정</button>
+          <button onclick="deletePost(${p.id})">삭제</button></li>`
+      ).join("");
+    }
+
+    async function createPost() {
+      if (!document.getElementById("title").value) return alert("제목을 입력하세요");
+      await fetch("/api/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: document.getElementById("title").value,
+          content: document.getElementById("content").value
+        })
+      });
+      document.getElementById("title").value = "";
+      document.getElementById("content").value = "";
+      loadPosts();
+    }
+
+    async function updatePost(id) {
+      const title = prompt("새 제목");
+      const content = prompt("새 내용");
+      if (title === null || content === null) return;  // 취소 누르면 수정 안 함
+      await fetch(`/api/posts/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content })
+      });
+      loadPosts();
+    }
+
+    async function deletePost(id) {
+      await fetch(`/api/posts/${id}`, { method: "DELETE" });
+      loadPosts();
+    }
+
+    loadPosts();
+  </script>
+</body>
+</html>
