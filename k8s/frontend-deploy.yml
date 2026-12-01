@@ -14,6 +14,6 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: YOUR_DOCKERHUB_ID/board-frontend:latest
+          image: leeyeonju0/board-frontend:latest
           ports:
             - containerPort: 80
